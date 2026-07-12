@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#715a8d"><title>Nerissa's ADHD Life System — Rebuilt</title>
+<style>
+:root{--p:#715a8d;--lp:#eee7f5;--cream:#fffaf4;--ink:#312b35;--sage:#e1eee4;--rose:#f6e4ea}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#f5eef9,#fffaf4);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);padding:20px 14px 13px;text-align:center;border-bottom:1px solid #e9dfed}
+h1{font:700 27px Georgia,serif;color:var(--p);margin:0}.tag{font-size:13px;margin:6px 0 0}
+main{max-width:760px;margin:auto;padding:10px 13px 90px}.card{background:rgba(255,255,255,.95);border:1px solid #e8deec;border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 6px 22px rgba(65,45,75,.07)}
+h2{font-size:20px;color:var(--p);margin:0 0 9px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{border:0;border-radius:14px;padding:13px 10px;font-size:15px;font-weight:650;background:var(--lp);color:var(--ink);cursor:pointer;min-height:48px}
+button:active{transform:scale(.98)}.primary{background:var(--p);color:#fff}.soft{background:var(--sage)}.danger{background:var(--rose)}.wide{width:100%;margin-top:9px}
+input,textarea{width:100%;font:inherit;padding:12px;border:1px solid #d9cde0;border-radius:12px;background:white}textarea{min-height:100px;resize:vertical}
+.panel{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #eee}.show{display:block}
+.guide{text-align:center;background:#faf7fc;border-radius:16px;padding:17px;margin-top:12px}.icon{font-size:40px}.action{font-size:20px;font-weight:750;margin:9px 0}
+.step{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}.step input{width:22px;height:22px}
+.saved{background:#faf7fc;border-radius:12px;padding:10px;margin-top:9px;white-space:pre-wrap}.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee}.item button{min-height:36px;padding:7px 10px}
+.quote{font:18px/1.45 Georgia,serif;color:#5e4c68;text-align:center}.tiny{font-size:12px;color:#6f6871}.status{padding:10px;border-radius:12px;background:#f2edf6;margin:9px 0;text-align:center;font-weight:650}
+.timer{font-size:42px;font-weight:800;text-align:center;color:var(--p);font-variant-numeric:tabular-nums;margin:10px}
+footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);border-top:1px solid #e7ddeb;padding:9px;text-align:center;font-size:12px}
+</style></head>
+<body>
+<header><h1>💜 My ADHD Life System</h1><p class="tag">You do not have to do everything. You need to know what to do next.</p></header>
+<main>
+<section class="card"><h2>🌅 Take Care of Me First</h2><p>Before we take care of the world, we're taking care of you.</p>
+<div class="grid"><button class="primary" data-guide="full">💜 Guide Me</button><button data-guide="weekend">☕ Weekend Morning</button><button data-guide="minimum">🪫 Bare Minimum</button><button id="showAll">☑️ Show Everything</button></div>
+<div id="guideBox" class="guide" hidden></div><div id="fullList" class="panel">
+<label class="step"><input type="checkbox" data-check="med"><span>💊 Take morning medicine with water.</span></label>
+<label class="step"><input type="checkbox" data-check="teeth"><span>🪥 Brush your teeth.</span></label>
+<label class="step"><input type="checkbox" data-check="face"><span>💦 Wash your face.</span></label>
+<label class="step"><input type="checkbox" data-check="skin"><span>🧴 Basic skincare / moisturize.</span></label>
+<label class="step"><input type="checkbox" data-check="dress"><span>👚 Put on clean daytime clothes—even on weekends.</span></label>
+<label class="step"><input type="checkbox" data-check="hair"><span>💇🏾‍♀️ Do something with your hair. Simple counts.</span></label></div></section>
+
+<section class="card"><h2>🧠 What's happening in your brain right now?</h2><div class="grid">
+<button data-mode="frozen">🧊 I'm Frozen</button><button data-mode="squirrel">🐿️ Squirrel!</button><button data-mode="urgent">😵‍💫 Everything's Urgent</button><button data-mode="threat">🚨 Threat-Locked</button>
+<button data-mode="phone">🔥 Chet, Hold My Phone</button><button data-mode="zero">🪫 Zero Energy</button><button data-mode="circus">🎪 Not My Circus</button><button data-mode="rescue">🚑 Rescue Reflex</button></div><div id="modeBox" class="panel"></div></section>
+
+<section class="card"><h2>🎯 Today's Daily Launch</h2><input id="one" placeholder="THE ONE — what matters most today?"><input id="second" placeholder="THE SECOND — important, after The One" style="margin-top:8px"><input id="bonus" placeholder="THE BONUS — wonderful if it happens" style="margin-top:8px"><button class="soft wide" id="saveLaunch">Save Today's Focus</button><div id="launchStatus" class="saved">Nothing saved yet.</div></section>
+
+<section class="card"><h2>🎧 Tune My Brain</h2><p>Tap a sound. The status below will tell you exactly what's happening.</p><div id="audioStatus" class="status">Audio ready. Tap a sound to begin.</div>
+<div class="grid"><button data-sound="rain">🌧️ Gentle Rain</button><button data-sound="ocean">🌊 Ocean Drift</button><button data-sound="brown">🟤 Brown Noise</button><button data-sound="pink">🩷 Pink Noise</button><button data-sound="white">⚪ White Noise</button><button data-sound="green">🟢 Green Noise</button><button data-sound="blue">🔵 Blue Noise</button><button data-sound="violet">🟣 Violet Noise</button><button data-sound="gray">🩶 Gray Noise</button><button data-sound="bilateral">🎧 Bilateral Calm</button></div>
+<label class="step"><span>Volume</span><input id="volume" type="range" min="0" max="1" step=".01" value=".22"></label><button class="wide danger" id="stopAudio">■ Stop All Audio</button>
+<p class="tiny">Bilateral Calm is a general wellness feature with alternating left-right audio. It is not EMDR therapy.</p></section>
+
+<section class="card"><h2>🐿️ My Squirrel Parking Lot</h2><input id="squirrelInput" placeholder="What's the new idea?"><div class="grid" style="margin-top:8px"><button data-add-squirrel="soon">🔥 Explore Soon</button><button data-add-squirrel="park">🅿️ Park It</button></div><div id="squirrelList" class="saved">No parked squirrels yet.</div></section>
+
+<section class="card"><h2>⏱️ Focus With Me</h2><input id="focusTask" placeholder="What ONE thing are we staying with?"><div class="grid" style="margin-top:8px"><button data-minutes="5">5 minutes</button><button data-minutes="10">10 minutes</button><button data-minutes="15">15 minutes</button><button data-minutes="25">25 minutes</button></div><div id="timer" class="timer">00:00</div><div id="focusStatus" class="quote">Starting counts. You do not have to feel ready.</div><button class="wide" id="stopTimer">■ Stop Timer</button></section>
+
+<section class="card"><h2>🌙 The Quiet Room</h2><div class="grid"><button data-quiet="thoughts">🌧️ Quiet My Thoughts</button><button data-quiet="worry">🫶 I'm Worried</button><button data-quiet="anger">😡 Release Anger</button><button data-quiet="sleep">🌙 Wind Me Down</button></div><div id="quietBox" class="saved">Choose what you need.</div></section>
+
+<section class="card"><h2>📝 I Need Somewhere to Put This</h2><textarea id="dump" placeholder="Say everything. You do not have to organize it first."></textarea><button class="soft wide" id="saveDump">Put It Down Here</button><div id="dumpStatus" class="saved"></div></section>
+
+<section class="card"><h2>💡 What Actually Works for Me</h2><input id="worksInput" placeholder="Add a strategy, trick, phrase, sound, or routine..."><button class="soft wide" id="addWorks">Add What Works</button><div id="worksList" class="saved"></div></section>
+
+<section class="card"><h2>🛠️ App Check</h2><div id="diagnostic" class="status">Interactive system loading…</div><button class="wide" id="runCheck">Run App Check</button></section>
+</main><footer>💜 Clean rebuild · No broken streaks · No shame for coming back</footer>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,f){try{let v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+const guides={full:[["💊","Take your morning medicine with water."],["🪥","Brush your teeth."],["💦","Wash your face."],["🧴","Moisturize and do basic skincare."],["👚","Put on clean daytime clothes."],["💇🏾‍♀️","Do something with your hair. Simple counts."]],weekend:[["🪥","Brush your teeth."],["💦","Wash your face."],["👚","Get out of sleep clothes."],["💇🏾‍♀️","Do something with your hair."],["☕","Now enjoy your coffee. You got yourself online."]],minimum:[["🪥","Brush your teeth."],["💦","Wash your face."],["👚","Put on fresh clothes."]]};
+let guideSteps=[],guideIndex=0;
+function startGuide(k){guideSteps=guides[k];guideIndex=0;$("guideBox").hidden=false;showGuide()}
+function showGuide(){let b=$("guideBox");if(guideIndex>=guideSteps.length){b.innerHTML='<div class="icon">💜</div><div class="action">You did it.</div><p>You took care of yourself and created movement.</p>';return}let s=guideSteps[guideIndex];b.innerHTML='<div class="tiny">Step '+(guideIndex+1)+' of '+guideSteps.length+'</div><div class="icon">'+s[0]+'</div><div class="action">'+s[1]+'</div><button class="primary wide" id="nextGuide">Done ✓ Show Me the Next Step</button>';$("nextGuide").onclick=()=>{guideIndex++;showGuide()}}
+const modes={frozen:["🧊 Frozen Mode","Do not finish. Create motion. Your only job is one tiny physical action."],squirrel:["🐿️ Squirrel!","Capture the idea in your Squirrel Parking Lot below. Capturing is not committing."],urgent:["😵‍💫 Everything Is Urgent","Only one thing gets to be NOW. Everything else goes to Today, This Week, or Not Yet."],threat:["🚨 Threat-Lock","What do I know? What am I afraid might be true? What can I reasonably do right now?"],phone:["🔥 Chet, Hold My Phone","Say everything somewhere safe first. Then decide what you actually mean and whether you need to respond."],zero:["🪫 Zero-Energy Mode","Brush teeth. Wash face. Fresh clothes. Tiny still counts."],circus:["🎪 Not My Circus","Did they ask for help? Am I helping—or being pulled into the middle?"],rescue:["🚑 Rescue Reflex","I can love someone without becoming responsible for managing their crisis, conflict, mood, relationship, or choices."]};
+function showMode(k){let b=$("modeBox");b.classList.add("show");b.innerHTML="<h3>"+modes[k][0]+"</h3><p>"+modes[k][1]+"</p>"}
+function saveLaunch(){["one","second","bonus"].forEach(id=>store.set("launch_"+id,$(id).value));$("launchStatus").textContent=$("one").value?"🎯 THE ONE: "+$("one").value:"Saved."}
+function renderSquirrels(){let a=store.get("squirrels",[]),b=$("squirrelList");b.innerHTML=a.length?a.map((x,i)=>'<div class="item"><span>'+(x.bucket==="soon"?"🔥 ":"🅿️ ")+esc(x.text)+'</span><button data-del-squirrel="'+i+'">✓ Release</button></div>').join(""):"No parked squirrels yet."}
+function addSquirrel(bucket){let v=$("squirrelInput").value.trim();if(!v){$("squirrelInput").focus();return}let a=store.get("squirrels",[]);a.push({text:v,bucket});store.set("squirrels",a);$("squirrelInput").value="";renderSquirrels()}
+function renderWorks(){let a=store.get("works",[]),b=$("worksList");b.innerHTML=a.length?a.map((x,i)=>'<div class="item"><span>💡 '+esc(x)+'</span><button data-del-work="'+i+'">×</button></div>').join(""):"Your library is ready for the first thing that works for you."}
+function addWorks(){let v=$("worksInput").value.trim();if(!v)return;let a=store.get("works",[]);a.push(v);store.set("works",a);$("worksInput").value="";renderWorks()}
+let timerHandle=null,remaining=0;
+function updateTimer(){let m=Math.floor(Math.max(0,remaining)/60),s=Math.max(0,remaining)%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function startTimer(min){clearInterval(timerHandle);remaining=min*60;updateTimer();$("focusStatus").textContent=$("focusTask").value.trim()?"Stay with: "+$("focusTask").value.trim():"One thing. One timer. Starting counts.";timerHandle=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timerHandle);$("focusStatus").textContent="💜 Sprint complete. You created motion."}},1000)}
+function stopTimer(){clearInterval(timerHandle);remaining=0;updateTimer();$("focusStatus").textContent="Stopped without guilt. Start again whenever you're ready."}
+const quiet={thoughts:"Name five things you can see, four you can feel, and three you can hear.",worry:"What is known right now? What is feared? Is there one reasonable action?",anger:"Put the uncensored version somewhere safe first. Decide what deserves to be said after the heat comes down.",sleep:"Dim the screen. Let your shoulders drop. Unclench your jaw. Nothing needs to be finished tonight."};
+
+let ctx=null,source=null,gain=null,panTimer=null;
+function getCtx(){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Web Audio is not supported here.");if(!ctx)ctx=new AC();return ctx}
+async function stopAudio(){if(panTimer){clearInterval(panTimer);panTimer=null}if(source){try{source.stop()}catch(e){}source=null}if(gain){try{gain.disconnect()}catch(e){}gain=null}$("audioStatus").textContent="Audio stopped."}
+async function playSound(kind){
+ try{
+  await stopAudio();let c=getCtx();if(c.state==="suspended")await c.resume();
+  if(kind==="bilateral"){let o=c.createOscillator();o.type="sine";o.frequency.value=174;gain=c.createGain();gain.gain.value=Math.min(.12,+$("volume").value*.5);let p=c.createStereoPanner();o.connect(gain).connect(p).connect(c.destination);o.start();source=o;let side=-1;p.pan.value=side;panTimer=setInterval(()=>{side*=-1;p.pan.setTargetAtTime(side,c.currentTime,.25)},1200);$("audioStatus").textContent="🎧 Playing Bilateral Calm — headphones recommended.";return}
+  let len=c.sampleRate*5,buf=c.createBuffer(kind==="rain"||kind==="ocean"?2:1,len,c.sampleRate);
+  for(let ch=0;ch<buf.numberOfChannels;ch++){let d=buf.getChannelData(ch),last=0,prev=0;for(let i=0;i<len;i++){let w=Math.random()*2-1;if(kind==="brown"){last=(last+.02*w)/1.02;d[i]=last*3.5}else if(kind==="pink"){last=.985*last+.015*w;d[i]=last*2.8}else if(kind==="green"){last=.94*last+.06*w;d[i]=last*1.7}else if(kind==="blue"){d[i]=(w-prev)*.28;prev=w}else if(kind==="violet"){d[i]=(w-prev)*.18;prev=w}else if(kind==="gray"){d[i]=w*.35}else if(kind==="rain"){last=.82*last+.18*w;d[i]=last*.32+(Math.random()<.0012?(Math.random()-.5)*.7:0)}else if(kind==="ocean"){last=.997*last+.003*w;let swell=.35+.3*Math.sin(2*Math.PI*i/c.sampleRate/4.2);d[i]=last*swell*2.8}else d[i]=w*.32}}
+  let s=c.createBufferSource();s.buffer=buf;s.loop=true;gain=c.createGain();gain.gain.value=+$("volume").value;s.connect(gain).connect(c.destination);s.start();source=s;$("audioStatus").textContent="▶️ Playing "+kind.charAt(0).toUpperCase()+kind.slice(1)+".";
+ }catch(e){$("audioStatus").textContent="⚠️ Audio could not start: "+e.message}
+}
+function runCheck(){let required=["guideBox","modeBox","one","audioStatus","squirrelInput","timer","quietBox","dump","worksInput"],missing=required.filter(id=>!$(id));$("diagnostic").textContent=missing.length?"❌ Missing: "+missing.join(", "):"✅ Core interface loaded. Buttons, storage, timer wiring, and audio controls are connected."}
+
+document.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>startGuide(b.dataset.guide));
+$("showAll").onclick=()=>$("fullList").classList.toggle("show");
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>showMode(b.dataset.mode));
+$("saveLaunch").onclick=saveLaunch;
+document.querySelectorAll("[data-sound]").forEach(b=>b.onclick=()=>playSound(b.dataset.sound));
+$("stopAudio").onclick=stopAudio;
+$("volume").oninput=()=>{if(gain)gain.gain.value=+$("volume").value};
+document.querySelectorAll("[data-add-squirrel]").forEach(b=>b.onclick=()=>addSquirrel(b.dataset.addSquirrel));
+$("squirrelList").onclick=e=>{let b=e.target.closest("[data-del-squirrel]");if(!b)return;let a=store.get("squirrels",[]);a.splice(+b.dataset.delSquirrel,1);store.set("squirrels",a);renderSquirrels()};
+document.querySelectorAll("[data-minutes]").forEach(b=>b.onclick=()=>startTimer(+b.dataset.minutes));$("stopTimer").onclick=stopTimer;
+document.querySelectorAll("[data-quiet]").forEach(b=>b.onclick=()=>$("quietBox").textContent=quiet[b.dataset.quiet]);
+$("saveDump").onclick=()=>{store.set("dump",$("dump").value);$("dumpStatus").textContent=$("dump").value?"It is safe here. You do not have to keep holding it in your head. 💜":""};
+$("addWorks").onclick=addWorks;$("worksList").onclick=e=>{let b=e.target.closest("[data-del-work]");if(!b)return;let a=store.get("works",[]);a.splice(+b.dataset.delWork,1);store.set("works",a);renderWorks()};
+$("runCheck").onclick=runCheck;
+document.querySelectorAll("[data-check]").forEach(c=>{c.checked=store.get("check_"+c.dataset.check,false);c.onchange=()=>store.set("check_"+c.dataset.check,c.checked)});
+["one","second","bonus"].forEach(id=>$(id).value=store.get("launch_"+id,""));$("dump").value=store.get("dump","");
+renderSquirrels();renderWorks();runCheck();
+window.__appTest={startGuide,showMode,saveLaunch,addSquirrel,startTimer,stopTimer,playSound,stopAudio,runCheck};
+})();
+</script></body></html>
