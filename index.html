@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#715a8d"><title>Nerissa's ADHD Life System — Rebuilt</title>
+<meta name="theme-color" content="#715a8d"><title>Nerissa's ADHD Life System — Audio Fix</title>
 <style>
 :root{--p:#715a8d;--lp:#eee7f5;--cream:#fffaf4;--ink:#312b35;--sage:#e1eee4;--rose:#f6e4ea}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#f5eef9,#fffaf4);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
@@ -56,7 +56,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);b
 <section class="card"><h2>💡 What Actually Works for Me</h2><input id="worksInput" placeholder="Add a strategy, trick, phrase, sound, or routine..."><button class="soft wide" id="addWorks">Add What Works</button><div id="worksList" class="saved"></div></section>
 
 <section class="card"><h2>🛠️ App Check</h2><div id="diagnostic" class="status">Interactive system loading…</div><button class="wide" id="runCheck">Run App Check</button></section>
-</main><footer>💜 Clean rebuild · No broken streaks · No shame for coming back</footer>
+</main><footer>💜 Audio Fix Build · No broken streaks · No shame for coming back</footer>
 
 <script>
 (function(){
@@ -81,19 +81,133 @@ function startTimer(min){clearInterval(timerHandle);remaining=min*60;updateTimer
 function stopTimer(){clearInterval(timerHandle);remaining=0;updateTimer();$("focusStatus").textContent="Stopped without guilt. Start again whenever you're ready."}
 const quiet={thoughts:"Name five things you can see, four you can feel, and three you can hear.",worry:"What is known right now? What is feared? Is there one reasonable action?",anger:"Put the uncensored version somewhere safe first. Decide what deserves to be said after the heat comes down.",sleep:"Dim the screen. Let your shoulders drop. Unclench your jaw. Nothing needs to be finished tonight."};
 
-let ctx=null,source=null,gain=null,panTimer=null;
-function getCtx(){let AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Web Audio is not supported here.");if(!ctx)ctx=new AC();return ctx}
-async function stopAudio(){if(panTimer){clearInterval(panTimer);panTimer=null}if(source){try{source.stop()}catch(e){}source=null}if(gain){try{gain.disconnect()}catch(e){}gain=null}$("audioStatus").textContent="Audio stopped."}
-async function playSound(kind){
- try{
-  await stopAudio();let c=getCtx();if(c.state==="suspended")await c.resume();
-  if(kind==="bilateral"){let o=c.createOscillator();o.type="sine";o.frequency.value=174;gain=c.createGain();gain.gain.value=Math.min(.12,+$("volume").value*.5);let p=c.createStereoPanner();o.connect(gain).connect(p).connect(c.destination);o.start();source=o;let side=-1;p.pan.value=side;panTimer=setInterval(()=>{side*=-1;p.pan.setTargetAtTime(side,c.currentTime,.25)},1200);$("audioStatus").textContent="🎧 Playing Bilateral Calm — headphones recommended.";return}
-  let len=c.sampleRate*5,buf=c.createBuffer(kind==="rain"||kind==="ocean"?2:1,len,c.sampleRate);
-  for(let ch=0;ch<buf.numberOfChannels;ch++){let d=buf.getChannelData(ch),last=0,prev=0;for(let i=0;i<len;i++){let w=Math.random()*2-1;if(kind==="brown"){last=(last+.02*w)/1.02;d[i]=last*3.5}else if(kind==="pink"){last=.985*last+.015*w;d[i]=last*2.8}else if(kind==="green"){last=.94*last+.06*w;d[i]=last*1.7}else if(kind==="blue"){d[i]=(w-prev)*.28;prev=w}else if(kind==="violet"){d[i]=(w-prev)*.18;prev=w}else if(kind==="gray"){d[i]=w*.35}else if(kind==="rain"){last=.82*last+.18*w;d[i]=last*.32+(Math.random()<.0012?(Math.random()-.5)*.7:0)}else if(kind==="ocean"){last=.997*last+.003*w;let swell=.35+.3*Math.sin(2*Math.PI*i/c.sampleRate/4.2);d[i]=last*swell*2.8}else d[i]=w*.32}}
-  let s=c.createBufferSource();s.buffer=buf;s.loop=true;gain=c.createGain();gain.gain.value=+$("volume").value;s.connect(gain).connect(c.destination);s.start();source=s;$("audioStatus").textContent="▶️ Playing "+kind.charAt(0).toUpperCase()+kind.slice(1)+".";
- }catch(e){$("audioStatus").textContent="⚠️ Audio could not start: "+e.message}
+let ctx=null,source=null,gain=null,panTimer=null,currentSound=null;
+
+function getCtx(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC) throw Error("Web Audio is not supported in this browser.");
+  if(!ctx || ctx.state==="closed") ctx=new AC();
+  return ctx;
 }
-function runCheck(){let required=["guideBox","modeBox","one","audioStatus","squirrelInput","timer","quietBox","dump","worksInput"],missing=required.filter(id=>!$(id));$("diagnostic").textContent=missing.length?"❌ Missing: "+missing.join(", "):"✅ Core interface loaded. Buttons, storage, timer wiring, and audio controls are connected."}
+
+async function unlockAudio(){
+  let c=getCtx();
+  if(c.state==="suspended" || c.state==="interrupted"){
+    try{ await c.resume(); }catch(e){}
+  }
+  return c;
+}
+
+function disconnectCurrent(){
+  if(panTimer){clearInterval(panTimer);panTimer=null}
+  if(source){try{source.stop(0)}catch(e){} try{source.disconnect()}catch(e){} source=null}
+  if(gain){try{gain.disconnect()}catch(e){} gain=null}
+}
+
+async function stopAudio(){
+  disconnectCurrent();
+  currentSound=null;
+  $("audioStatus").textContent="Audio stopped.";
+}
+
+async function playSound(kind){
+  const status=$("audioStatus");
+  status.textContent="Starting "+kind+"…";
+  try{
+    disconnectCurrent();
+    let c=await unlockAudio();
+
+    // iOS can interrupt an AudioContext after app switching, screen locking,
+    // phone calls, or other media. Recreate it if resume did not restore it.
+    if(c.state!=="running"){
+      try{await c.close()}catch(e){}
+      ctx=null;
+      c=await unlockAudio();
+    }
+    if(c.state!=="running") throw Error("iPhone audio is paused. Tap the sound button once more.");
+
+    currentSound=kind;
+
+    if(kind==="bilateral"){
+      let o=c.createOscillator();
+      o.type="sine";
+      o.frequency.value=174;
+      gain=c.createGain();
+      gain.gain.value=Math.min(.12,+$("volume").value*.5);
+      let p=c.createStereoPanner();
+      o.connect(gain).connect(p).connect(c.destination);
+      o.start();
+      source=o;
+      let side=-1;
+      p.pan.value=side;
+      panTimer=setInterval(()=>{
+        if(!ctx || ctx.state!=="running") return;
+        side*=-1;
+        p.pan.setTargetAtTime(side,c.currentTime,.25);
+      },1200);
+      status.textContent="🎧 Playing Bilateral Calm — headphones recommended.";
+      return;
+    }
+
+    let len=c.sampleRate*8;
+    let channels=(kind==="rain"||kind==="ocean")?2:1;
+    let buf=c.createBuffer(channels,len,c.sampleRate);
+
+    for(let ch=0;ch<buf.numberOfChannels;ch++){
+      let d=buf.getChannelData(ch),last=0,prev=0;
+      for(let i=0;i<len;i++){
+        let w=Math.random()*2-1;
+        if(kind==="brown"){last=(last+.02*w)/1.02;d[i]=last*3.5}
+        else if(kind==="pink"){last=.985*last+.015*w;d[i]=last*2.8}
+        else if(kind==="green"){last=.94*last+.06*w;d[i]=last*1.7}
+        else if(kind==="blue"){d[i]=(w-prev)*.28;prev=w}
+        else if(kind==="violet"){d[i]=(w-prev)*.18;prev=w}
+        else if(kind==="gray"){d[i]=w*.35}
+        else if(kind==="rain"){last=.82*last+.18*w;d[i]=last*.32+(Math.random()<.0012?(Math.random()-.5)*.7:0)}
+        else if(kind==="ocean"){last=.997*last+.003*w;let swell=.35+.3*Math.sin(2*Math.PI*i/c.sampleRate/4.2);d[i]=last*swell*2.8}
+        else d[i]=w*.32;
+      }
+    }
+
+    let s=c.createBufferSource();
+    s.buffer=buf;
+    s.loop=true;
+    gain=c.createGain();
+    gain.gain.value=+$("volume").value;
+    s.connect(gain).connect(c.destination);
+    s.start(0);
+    source=s;
+    status.textContent="▶️ Playing "+kind.charAt(0).toUpperCase()+kind.slice(1)+".";
+  }catch(e){
+    currentSound=null;
+    status.textContent="⚠️ "+(e && e.message ? e.message : "Audio could not start. Tap again.");
+  }
+}
+
+// Recover gracefully when returning to Safari after iOS interrupts audio.
+document.addEventListener("visibilitychange",async()=>{
+  if(document.visibilityState==="visible" && currentSound){
+    try{
+      let c=await unlockAudio();
+      if(c.state!=="running") $("audioStatus").textContent="Audio paused by iPhone. Tap "+currentSound+" to restart.";
+    }catch(e){}
+  }
+});
+
+function runCheck(){
+  const checks=[];
+  const required=["guideBox","modeBox","one","audioStatus","squirrelInput","timer","quietBox","dump","worksInput","runCheck"];
+  const missing=required.filter(id=>!$(id));
+  checks.push(missing.length?"❌ Missing interface items: "+missing.join(", "):"✅ Interface loaded");
+  checks.push(typeof startGuide==="function"?"✅ Morning guides connected":"❌ Morning guides not connected");
+  checks.push(typeof showMode==="function"?"✅ Brain modes connected":"❌ Brain modes not connected");
+  checks.push(typeof addSquirrel==="function"?"✅ Squirrel Parking Lot connected":"❌ Squirrel Parking Lot not connected");
+  checks.push(typeof startTimer==="function"?"✅ Focus timer connected":"❌ Focus timer not connected");
+  checks.push((window.AudioContext||window.webkitAudioContext)?"✅ iPhone audio engine available":"❌ Audio engine unavailable");
+  const storageOK=store.set("_app_check_test","ok") && store.get("_app_check_test","") === "ok";
+  checks.push(storageOK?"✅ Saving works on this browser":"⚠️ Saving is restricted in this browser");
+  $("diagnostic").innerHTML=checks.join("<br>");
+}
 
 document.querySelectorAll("[data-guide]").forEach(b=>b.onclick=()=>startGuide(b.dataset.guide));
 $("showAll").onclick=()=>$("fullList").classList.toggle("show");
@@ -111,7 +225,13 @@ $("addWorks").onclick=addWorks;$("worksList").onclick=e=>{let b=e.target.closest
 $("runCheck").onclick=runCheck;
 document.querySelectorAll("[data-check]").forEach(c=>{c.checked=store.get("check_"+c.dataset.check,false);c.onchange=()=>store.set("check_"+c.dataset.check,c.checked)});
 ["one","second","bonus"].forEach(id=>$(id).value=store.get("launch_"+id,""));$("dump").value=store.get("dump","");
-renderSquirrels();renderWorks();runCheck();
+try{
+  renderSquirrels();
+  renderWorks();
+  runCheck();
+}catch(e){
+  $("diagnostic").textContent="❌ Startup error: "+(e && e.message ? e.message : e);
+}
 window.__appTest={startGuide,showMode,saveLaunch,addSquirrel,startTimer,stopTimer,playSound,stopAudio,runCheck};
 })();
 </script></body></html>
