@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#715a8d"><title>Nerissa's ADHD Life System — Audio Fix</title>
+<meta name="theme-color" content="#715a8d"><title>Nerissa's ADHD Life System — Chet & Nerissa Repair Build</title>
 <style>
 :root{--p:#715a8d;--lp:#eee7f5;--cream:#fffaf4;--ink:#312b35;--sage:#e1eee4;--rose:#f6e4ea}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#f5eef9,#fffaf4);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
@@ -15,7 +15,7 @@ button:active{transform:scale(.98)}.primary{background:var(--p);color:#fff}.soft
 input,textarea{width:100%;font:inherit;padding:12px;border:1px solid #d9cde0;border-radius:12px;background:white}textarea{min-height:100px;resize:vertical}
 .panel{display:none;margin-top:12px;padding-top:12px;border-top:1px solid #eee}.show{display:block}
 .guide{text-align:center;background:#faf7fc;border-radius:16px;padding:17px;margin-top:12px}.icon{font-size:40px}.action{font-size:20px;font-weight:750;margin:9px 0}
-.step{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}.step input{width:22px;height:22px}
+.step{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}.step input{width:22px;height:22px}.volume-wrap{display:block;padding:12px 0;border-bottom:1px solid #eee}.volume-wrap span{display:block;font-weight:700;margin-bottom:8px}.volume-wrap input[type="range"]{width:100%;height:34px;accent-color:var(--p)}
 .saved{background:#faf7fc;border-radius:12px;padding:10px;margin-top:9px;white-space:pre-wrap}.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee}.item button{min-height:36px;padding:7px 10px}
 .quote{font:18px/1.45 Georgia,serif;color:#5e4c68;text-align:center}.tiny{font-size:12px;color:#6f6871}.status{padding:10px;border-radius:12px;background:#f2edf6;margin:9px 0;text-align:center;font-weight:650}
 .timer{font-size:42px;font-weight:800;text-align:center;color:var(--p);font-variant-numeric:tabular-nums;margin:10px}
@@ -42,7 +42,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);b
 
 <section class="card"><h2>🎧 Tune My Brain</h2><p>Tap a sound. The status below will tell you exactly what's happening.</p><div id="audioStatus" class="status">Audio ready. Tap a sound to begin.</div>
 <div class="grid"><button data-sound="rain">🌧️ Gentle Rain</button><button data-sound="ocean">🌊 Ocean Drift</button><button data-sound="brown">🟤 Brown Noise</button><button data-sound="pink">🩷 Pink Noise</button><button data-sound="white">⚪ White Noise</button><button data-sound="green">🟢 Green Noise</button><button data-sound="blue">🔵 Blue Noise</button><button data-sound="violet">🟣 Violet Noise</button><button data-sound="gray">🩶 Gray Noise</button><button data-sound="bilateral">🎧 Bilateral Calm</button></div>
-<label class="step"><span>Volume</span><input id="volume" type="range" min="0" max="1" step=".01" value=".22"></label><button class="wide danger" id="stopAudio">■ Stop All Audio</button>
+<label class="volume-wrap"><span>🔊 Volume</span><input id="volume" type="range" min="0" max="1" step=".01" value=".22"></label><button class="wide danger" id="stopAudio">■ Stop All Audio</button>
 <p class="tiny">Bilateral Calm is a general wellness feature with alternating left-right audio. It is not EMDR therapy.</p></section>
 
 <section class="card"><h2>🐿️ My Squirrel Parking Lot</h2><input id="squirrelInput" placeholder="What's the new idea?"><div class="grid" style="margin-top:8px"><button data-add-squirrel="soon">🔥 Explore Soon</button><button data-add-squirrel="park">🅿️ Park It</button></div><div id="squirrelList" class="saved">No parked squirrels yet.</div></section>
@@ -56,7 +56,7 @@ footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);b
 <section class="card"><h2>💡 What Actually Works for Me</h2><input id="worksInput" placeholder="Add a strategy, trick, phrase, sound, or routine..."><button class="soft wide" id="addWorks">Add What Works</button><div id="worksList" class="saved"></div></section>
 
 <section class="card"><h2>🛠️ App Check</h2><div id="diagnostic" class="status">Interactive system loading…</div><button class="wide" id="runCheck">Run App Check</button></section>
-</main><footer>💜 Audio Fix Build · No broken streaks · No shame for coming back</footer>
+</main><footer>💜 Chet & Nerissa Repair Build · No broken streaks · No shame for coming back</footer>
 
 <script>
 (function(){
@@ -69,10 +69,26 @@ let guideSteps=[],guideIndex=0;
 function startGuide(k){guideSteps=guides[k];guideIndex=0;$("guideBox").hidden=false;showGuide()}
 function showGuide(){let b=$("guideBox");if(guideIndex>=guideSteps.length){b.innerHTML='<div class="icon">💜</div><div class="action">You did it.</div><p>You took care of yourself and created movement.</p>';return}let s=guideSteps[guideIndex];b.innerHTML='<div class="tiny">Step '+(guideIndex+1)+' of '+guideSteps.length+'</div><div class="icon">'+s[0]+'</div><div class="action">'+s[1]+'</div><button class="primary wide" id="nextGuide">Done ✓ Show Me the Next Step</button>';$("nextGuide").onclick=()=>{guideIndex++;showGuide()}}
 const modes={frozen:["🧊 Frozen Mode","Do not finish. Create motion. Your only job is one tiny physical action."],squirrel:["🐿️ Squirrel!","Capture the idea in your Squirrel Parking Lot below. Capturing is not committing."],urgent:["😵‍💫 Everything Is Urgent","Only one thing gets to be NOW. Everything else goes to Today, This Week, or Not Yet."],threat:["🚨 Threat-Lock","What do I know? What am I afraid might be true? What can I reasonably do right now?"],phone:["🔥 Chet, Hold My Phone","Say everything somewhere safe first. Then decide what you actually mean and whether you need to respond."],zero:["🪫 Zero-Energy Mode","Brush teeth. Wash face. Fresh clothes. Tiny still counts."],circus:["🎪 Not My Circus","Did they ask for help? Am I helping—or being pulled into the middle?"],rescue:["🚑 Rescue Reflex","I can love someone without becoming responsible for managing their crisis, conflict, mood, relationship, or choices."]};
-function showMode(k){let b=$("modeBox");b.classList.add("show");b.innerHTML="<h3>"+modes[k][0]+"</h3><p>"+modes[k][1]+"</p>"}
+function showMode(k){
+  let b=$("modeBox"); b.classList.add("show");
+  if(k==="squirrel"){
+    b.innerHTML='<h3>🐿️ Squirrel!</h3><p>Your brain caught something shiny. Capture it here so you do not have to keep holding it.</p><textarea id="modeSquirrelInput" placeholder="What just popped into your head? Task, idea, worry, reminder—anything goes."></textarea><div class="grid" style="margin-top:8px"><button id="modeSquirrelSoon">🔥 Explore Soon</button><button id="modeSquirrelPark">🅿️ Park It</button></div><div id="modeSquirrelStatus" class="saved">Capturing is not committing. 💜</div>';
+    $("modeSquirrelSoon").onclick=()=>addSquirrelFromMode("soon");
+    $("modeSquirrelPark").onclick=()=>addSquirrelFromMode("park");
+    setTimeout(()=>$("modeSquirrelInput").focus(),50); return;
+  }
+  b.innerHTML="<h3>"+modes[k][0]+"</h3><p>"+modes[k][1]+"</p>";
+}
 function saveLaunch(){["one","second","bonus"].forEach(id=>store.set("launch_"+id,$(id).value));$("launchStatus").textContent=$("one").value?"🎯 THE ONE: "+$("one").value:"Saved."}
 function renderSquirrels(){let a=store.get("squirrels",[]),b=$("squirrelList");b.innerHTML=a.length?a.map((x,i)=>'<div class="item"><span>'+(x.bucket==="soon"?"🔥 ":"🅿️ ")+esc(x.text)+'</span><button data-del-squirrel="'+i+'">✓ Release</button></div>').join(""):"No parked squirrels yet."}
 function addSquirrel(bucket){let v=$("squirrelInput").value.trim();if(!v){$("squirrelInput").focus();return}let a=store.get("squirrels",[]);a.push({text:v,bucket});store.set("squirrels",a);$("squirrelInput").value="";renderSquirrels()}
+function addSquirrelFromMode(bucket){
+  let input=$("modeSquirrelInput"),v=input?input.value.trim():"";
+  if(!v){if(input)input.focus();return}
+  let a=store.get("squirrels",[]);a.push({text:v,bucket});store.set("squirrels",a);
+  input.value="";renderSquirrels();
+  $("modeSquirrelStatus").textContent=(bucket==="soon"?"🔥 Saved to Explore Soon.":"🅿️ Parked safely.")+" You can let your brain release it now. 💜";
+}
 function renderWorks(){let a=store.get("works",[]),b=$("worksList");b.innerHTML=a.length?a.map((x,i)=>'<div class="item"><span>💡 '+esc(x)+'</span><button data-del-work="'+i+'">×</button></div>').join(""):"Your library is ready for the first thing that works for you."}
 function addWorks(){let v=$("worksInput").value.trim();if(!v)return;let a=store.get("works",[]);a.push(v);store.set("works",a);$("worksInput").value="";renderWorks()}
 let timerHandle=null,remaining=0;
@@ -121,10 +137,10 @@ async function playSound(kind){
     // phone calls, or other media. Recreate it if resume did not restore it.
     if(c.state!=="running"){
       try{await c.close()}catch(e){}
-      ctx=null;
-      c=await unlockAudio();
+      ctx=null;c=getCtx();
+      try{await c.resume()}catch(e){}
     }
-    if(c.state!=="running") throw Error("iPhone audio is paused. Tap the sound button once more.");
+    if(c.state!=="running") throw Error("iPhone paused audio. Tap this sound once more to restart it.");
 
     currentSound=kind;
 
@@ -149,7 +165,7 @@ async function playSound(kind){
       return;
     }
 
-    let len=c.sampleRate*8;
+    let len=c.sampleRate*3;
     let channels=(kind==="rain"||kind==="ocean")?2:1;
     let buf=c.createBuffer(channels,len,c.sampleRate);
 
@@ -187,11 +203,12 @@ async function playSound(kind){
 // Recover gracefully when returning to Safari after iOS interrupts audio.
 document.addEventListener("visibilitychange",async()=>{
   if(document.visibilityState==="visible" && currentSound){
-    try{
-      let c=await unlockAudio();
-      if(c.state!=="running") $("audioStatus").textContent="Audio paused by iPhone. Tap "+currentSound+" to restart.";
-    }catch(e){}
+    try{let c=await unlockAudio();if(c.state!=="running")$("audioStatus").textContent="Audio paused by iPhone. Tap the sound again to restart.";}
+    catch(e){$("audioStatus").textContent="Audio needs a fresh tap after returning to the app.";}
   }
+});
+window.addEventListener("pageshow",async()=>{
+  if(ctx&&currentSound){try{await unlockAudio();if(ctx.state!=="running")$("audioStatus").textContent="iPhone paused the audio. Tap your sound again to restart.";}catch(e){}}
 });
 
 function runCheck(){
@@ -201,7 +218,7 @@ function runCheck(){
   checks.push(missing.length?"❌ Missing interface items: "+missing.join(", "):"✅ Interface loaded");
   checks.push(typeof startGuide==="function"?"✅ Morning guides connected":"❌ Morning guides not connected");
   checks.push(typeof showMode==="function"?"✅ Brain modes connected":"❌ Brain modes not connected");
-  checks.push(typeof addSquirrel==="function"?"✅ Squirrel Parking Lot connected":"❌ Squirrel Parking Lot not connected");
+  checks.push(typeof addSquirrel==="function"&&typeof addSquirrelFromMode==="function"?"✅ Squirrel capture + Parking Lot connected":"❌ Squirrel capture not connected");
   checks.push(typeof startTimer==="function"?"✅ Focus timer connected":"❌ Focus timer not connected");
   checks.push((window.AudioContext||window.webkitAudioContext)?"✅ iPhone audio engine available":"❌ Audio engine unavailable");
   const storageOK=store.set("_app_check_test","ok") && store.get("_app_check_test","") === "ok";
